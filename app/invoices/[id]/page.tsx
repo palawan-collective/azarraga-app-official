@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
+import { InvoiceMathDetails, PaymentLedger } from "@/components/invoice-fenestra";
+import { ShareLinkButton } from "@/components/quote-editor-fenestra";
 import { PaymentPanel } from "@/components/payment-panel";
 import { ShareMenu } from "@/components/share-menu";
 import { formatMoney } from "@/lib/currency";
@@ -133,6 +135,8 @@ export default async function InvoiceDetailPage({
             </div>
           </section>
 
+          <InvoiceMathDetails doc={doc} />
+
           {doc.terms && (
             <section className="card">
               <div className="card__head">
@@ -146,6 +150,18 @@ export default async function InvoiceDetailPage({
         </div>
 
         <aside className="editor__side">
+          <section className="card">
+            <div className="card__head">
+              <h2>Share this invoice</h2>
+            </div>
+            <ShareLinkButton
+              shareToken={doc.shareToken}
+              documentLabel={`${doc.number} client link`}
+            />
+          </section>
+
+          <PaymentLedger doc={doc} payments={payments} />
+
           <PaymentPanel
             documentId={doc.id}
             total={Number(doc.total)}

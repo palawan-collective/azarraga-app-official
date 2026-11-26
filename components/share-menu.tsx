@@ -18,6 +18,8 @@ export function ShareMenu({
   total,
   currency,
   type,
+  locked = false,
+  reviewTargetId = "quote-review",
 }: {
   shareUrl: string;
   number: string;
@@ -27,9 +29,17 @@ export function ShareMenu({
   total: number;
   currency: CurrencyCode;
   type: "quote" | "invoice";
+  locked?: boolean;
+  reviewTargetId?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  const focusReview = () => {
+    const target = document.getElementById(reviewTargetId);
+    target?.scrollIntoView({ block: "center" });
+    target?.focus();
+  };
 
   const absolute =
     typeof window !== "undefined"
@@ -74,8 +84,12 @@ export function ShareMenu({
 
   return (
     <div style={{ position: "relative" }}>
-      <button className="btn btn--primary" onClick={() => setOpen((v) => !v)}>
-        <Share2 size={16} /> Send
+      <button
+        className="btn btn--primary"
+        onClick={() => (locked ? focusReview() : setOpen((v) => !v))}
+        aria-controls={locked ? reviewTargetId : undefined}
+      >
+        <Share2 size={16} /> {locked ? "Review & send" : "Send"}
       </button>
 
       {open && (

@@ -55,6 +55,7 @@ interface PdfItem {
 interface PdfBlock {
   items: PdfItem[];
   charges: { label: string; amount: number }[];
+  discountPdf: number;
   subtotalPdf: number;
   totalPdf: number;
   printedTotal: boolean;
@@ -137,6 +138,7 @@ interface ItemRow {
 const freshBlock = (): RawBlock => ({
   items: [],
   charges: [],
+  discountPdf: 0,
   subtotalPdf: 0,
   totalPdf: 0,
   printedTotal: false,
@@ -245,10 +247,14 @@ function parseQuote(file: string, lines: string[]): ParsedQuote | null {
     }
 
     if (/sub\s*total/i.test(label)) {
-      cur.subtotalPdf = amount;
+      // Their long sheets print a second running subtotal after delivery.
+      // The first one is the one that must match the sum of the item rows.
+      if (!cur.subtotalPdf) cur.subtotalPdf = amount;
     } else if (/^total$/i.test(label)) {
       cur.totalPdf = amount;
       cur.printedTotal = true;
+    } else if (/discount/i.test(label)) {
+      cur.discountPdf = amount;
     } else if (/delivery|installation|labou?r/i.test(label)) {
       cur.charges.push({ label, amount });
     } else if (!label) {
@@ -305,6 +311,7 @@ function parseQuote(file: string, lines: string[]): ParsedQuote | null {
     return {
       items,
       charges: block.charges,
+      discountPdf: block.discountPdf,
       subtotalPdf: block.subtotalPdf,
       totalPdf: block.totalPdf,
       printedTotal: block.printedTotal,
@@ -383,25 +390,31 @@ function check(q: ParsedQuote): Check {
         `option ${i + 1}: lines add to ${sum}, paper says ${block.subtotalPdf}`,
       );
     }
-    if (block.printedTotal && block.totalPdf !== sum + charges) {
+    if (block.printedTotal && block.totalPdf !== sum - block.discountPdf + charges) {
       ok = false;
       notes.push(
-        `option ${i + 1}: lines+charges = ${sum + charges}, paper total ${block.totalPdf}`,
+        `option ${i + 1}: lines-discount+charges = ${sum - block.discountPdf + charges}, paper total ${block.totalPdf}`,
       );
     }
     if (!block.printedTotal) {
-      notes.push(`option ${i + 1}: paper has no total row (using ${sum + charges})`);
+      notes.push(
+        `option ${i + 1}: paper has no total row (using ${sum - block.discountPdf + charges})`,
+      );
     }
   }
   return { ok, detail: notes.join("; ") };
 }
 
-function toDraft(q: ParsedQuote): DocumentDraft {
+function toDraft(q: ParsedQuote, revision: number): DocumentDraft {
   const many = q.blocks.length > 1;
+  const discount = many ? 0 : q.blocks[0]?.discountPdf ?? 0;
 
   return {
     type: "quote",
     forcedNumber: q.number,
+    forcedRevision: revision,
+    discountType: discount ? ("fixed" as const) : undefined,
+    discountFixed: discount || undefined,
     status: "sent",
     client: { name: q.customer },
     projectName: q.file,
@@ -441,9 +454,14 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  const existing = new Set(
-    (await listDocuments({ type: "quote" })).map((d) => d.number),
+  const existingDocs = await listDocuments({ type: "quote" });
+  const knownFiles = new Set(
+    existingDocs.map((d) => d.projectName).filter((name): name is string => Boolean(name)),
   );
+  const revisions = new Map<string, number>();
+  for (const doc of existingDocs) {
+    revisions.set(doc.number, Math.max(revisions.get(doc.number) ?? -1, doc.revision));
+  }
 
   let ready = 0;
   let failed = 0;
@@ -457,26 +475,35 @@ async function main(): Promise<void> {
       continue;
     }
 
-    if (existing.has(q.number)) {
+    if (knownFiles.has(q.file)) {
       skipped += 1;
-      console.log(`  = ${q.number}  ${q.customer} already imported`);
+      console.log(`  = ${q.file} already imported`);
       continue;
     }
 
+    const revision = (revisions.get(q.number) ?? -1) + 1;
+    revisions.set(q.number, revision);
+
+    const discount = q.blocks.reduce((s, b) => s + b.discountPdf, 0);
     const total = q.blocks.reduce(
-      (s, b) => s + b.items.reduce((t, i) => t + i.lineTotal, 0) + b.charges.reduce((t, c) => t + c.amount, 0),
+      (s, b) =>
+        s +
+        b.items.reduce((t, i) => t + i.lineTotal, 0) -
+        b.discountPdf +
+        b.charges.reduce((t, c) => t + c.amount, 0),
       0,
     );
     const lineCount = q.blocks.reduce((s, b) => s + b.items.length, 0);
 
     console.log(
-      `  ${write ? "+" : "~"} ${q.number.padEnd(10)} ${q.customer.slice(0, 25).padEnd(26)}` +
+      `  ${write ? "+" : "~"} ${q.number.padEnd(10)} r${revision}  ${q.customer.slice(0, 25).padEnd(26)}` +
         `${String(lineCount).padStart(2)} lines  ` +
         `${q.blocks.length > 1 ? `${q.blocks.length} options  ` : ""}` +
+        `${discount ? `discount ${discount}  ` : ""}` +
         `${String(total).padStart(9)} cents  ${q.date}${result.detail ? `  (${result.detail})` : ""}`,
     );
 
-    if (write) await createDocument(toDraft(q));
+    if (write) await createDocument(toDraft(q, revision));
     ready += 1;
   }
 

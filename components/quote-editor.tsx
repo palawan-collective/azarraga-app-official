@@ -5,6 +5,14 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { Copy, Plus, Save, Send, Sparkles, Trash2, X } from "lucide-react";
 import { computeDocument, computeLine, computeAlternatives } from "@/lib/calc";
+import {
+  CustomerDrawer,
+  LineCalculationDetails,
+  ReviewSendDialog,
+  ShareLinkButton,
+  type LineCalculation,
+} from "@/components/quote-editor-fenestra";
+import { buildReviewChecks } from "@/lib/review-checks";
 import { composeDescription, nextItemCode } from "@/lib/describe";
 import { parseMeasurement, formatMeasurement, validateLineNumbers, type MeasurementUnit } from "@/lib/measurements";
 import { formatMoney, parseMoneyInput } from "@/lib/currency";
@@ -18,6 +26,24 @@ import { readQuoteDrawing, snapshotQuoteDrawing, quoteDrawingSize } from "@/lib/
 import { historicalLineSeed, type HistoricalLineSeed } from "@/lib/historical-line";
 import { PRODUCT_SELECTED_EVENT, type ProductSearchHit } from "@/lib/product-search-types";
 import { snapshotProductImage, sourceReference } from "@/lib/product-search-selection";
+import {
+  defaultFenestraChoice,
+  FENESTRA_CATALOGUE_KEY,
+  fenestraColourOptions,
+  fenestraDescription,
+  fenestraGlassOptions,
+  fenestraHardwareOptions,
+  fenestraItemTypeOptions,
+  fenestraLabel,
+  fenestraLimitsText,
+  fenestraNote,
+  fenestraOperationOptions,
+  fenestraScreenOptions,
+  fenestraStartingMetres,
+  fenestraStartingSize,
+  readFenestraStandard,
+  type FenestraStandardChoice,
+} from "@/lib/fenestra-standard";
 import "@/components/studio-source-library.css";
 const StudioSourceLibrary=dynamic(()=>import("@/components/studio-source-library").then(module=>module.StudioSourceLibrary));
 
@@ -46,6 +72,8 @@ interface LineState {
   quantity: string;
   unitPrice: string; // pesos, as typed
   codePrefix: string;
+  fenestra?: FenestraStandardChoice | null;
+  notes?: string | null;
 }
 
 interface SectionState {
@@ -69,6 +97,8 @@ const blankLine = (codePrefix = "W"): LineState => ({
   quantity: "1",
   unitPrice: "",
   codePrefix,
+  fenestra: null,
+  notes: null,
 });
 
 const sectionTitle = (n: number) => `Option ${String.fromCharCode(65 + n)}`;
@@ -162,6 +192,13 @@ export function QuoteEditor({
   const [acceptedSectionId, setAcceptedSectionId] = useState<string | null>(
     doc?.acceptedSectionId ?? null,
   );
+  const startingFenestra = initialProduct
+    ? defaultFenestraChoice(initialProduct.productKey, initialProduct.name)
+    : null;
+  const startingFenestraSize = startingFenestra
+    ? fenestraStartingSize(startingFenestra.seriesId)
+    : null;
+
   const [sections, setSections] = useState<SectionState[]>(() => {
     if (!doc?.sections?.length) {
       if (initialHistoricalLine) return [{key:"s0",title:"",kind:"included",lines:[{
@@ -169,7 +206,22 @@ export function QuoteEditor({
         widthM:formatMeasurement(initialHistoricalLine.widthMm,"m"),heightM:formatMeasurement(initialHistoricalLine.heightMm,"m"),
         quantity:"1",unit:initialHistoricalLine.unit,unitPrice:String(initialHistoricalLine.unitPrice/100),designJson:initialHistoricalLine.designJson,
       }]}];
-      return [{ key: "s0", title: "", kind: "included", lines: [{ ...blankLine(initialProduct ? /door/i.test(initialProduct.categoryName)?"D":/window/i.test(initialProduct.categoryName)?"W":"O" : firstPrefix), productId: initialProduct?.id, unitPrice:initialProduct?String(initialProduct.basePrice):"", description: initialProduct ? `${initialProduct.name}${initialProduct.description ? `, ${initialProduct.description}` : ""}` : initialDescription ?? "", manualDescription: Boolean(initialProduct || initialDescription) }] }];
+      return [{ key: "s0", title: "", kind: "included", lines: [{
+        ...blankLine(initialProduct ? /door/i.test(initialProduct.categoryName)?"D":/window/i.test(initialProduct.categoryName)?"W":"O" : firstPrefix),
+        productId: initialProduct?.id,
+        fenestra: startingFenestra,
+        notes: startingFenestra ? fenestraNote(startingFenestra) : null,
+        measurementUnit: startingFenestraSize ? "mm" : "m",
+        widthM: startingFenestraSize ? String(startingFenestraSize.widthMm) : "",
+        heightM: startingFenestraSize ? String(startingFenestraSize.heightMm) : "",
+        quantity: startingFenestraSize ? fenestraStartingMetres(startingFenestraSize.widthMm) : "1",
+        unit: startingFenestra ? "LM" : "set",
+        unitPrice: initialProduct ? String(initialProduct.basePrice) : "",
+        description: startingFenestra
+          ? fenestraDescription(startingFenestra)
+          : initialProduct ? `${initialProduct.name}${initialProduct.description ? `, ${initialProduct.description}` : ""}` : initialDescription ?? "",
+        manualDescription: Boolean(!startingFenestra && (initialProduct || initialDescription)),
+      }] }];
     }
     return doc.sections.map((s, i) => ({
       key: s.id,
@@ -181,11 +233,14 @@ export function QuoteEditor({
         (l.options ?? []).forEach((o) => {
           selected[o.groupId] = o.optionId;
         });
+        const fenestra = readFenestraStandard(l.notes);
         return {
           key: l.id,
           saved: l,
           codeOverride:l.code ?? undefined,
           designJson:l.designJson,designSvg:l.designSvg,
+          fenestra: fenestra ? { ...fenestra, descriptionLocked: true } : null,
+          notes: l.notes ?? null,
           selected,
           measurementUnit: (["m", "mm", "ft-in"].includes(l.inputUnit) ? l.inputUnit : "m") as MeasurementUnit, pricingMode: l.pricingMode, areaUnit: l.areaUnit, minArea: Number(l.minArea), unit: l.unit, options: l.options ?? [],
           description: l.description,
@@ -203,6 +258,7 @@ export function QuoteEditor({
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(initialHistoricalLine ? `${initialHistoricalLine.reviewRequired ? "OWNER REVIEW REQUIRED: the source document has a disputed total. " : ""}Original drawing and dimensions copied. The price is historical; confirm it before sending a new quote. Quantity starts at one.` : null);
   const [busy, setBusy] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(false);
   const [drawingEditor,setDrawingEditor]=useState<{sectionKey:string;lineKey:string;initial:Design}|null>(null);
   const [drawingDescription,setDrawingDescription]=useState(true);
   const [drawingError,setDrawingError]=useState("");
@@ -226,9 +282,11 @@ export function QuoteEditor({
         const source=hit.kind==="source"?sourceReference(hit):null;
         const seed=source?historicalLineSeed(source.project,source.item):null;
         const image=hit.imageUrl?await snapshotProductImage(hit.imageUrl):undefined;
-        const next:LineState={...blankLine(hit.category==="Doors"?"D":hit.category==="Windows"?"W":"O"),productId:hit.productId,description:hit.description||hit.name,manualDescription:true,widthM:formatMeasurement(hit.widthMm,"m"),heightM:formatMeasurement(hit.heightMm,"m"),unit:hit.unit,unitPrice:hit.currency===snapshot.currency?String((hit.unitPrice??0)/100):"",designJson:seed?{...seed.designJson,...(image?{previewPng:image,referencePng:image}:{})}:image?{previewPng:image,sourceProductId:hit.productId}:null};
+        const fenestra = defaultFenestraChoice(hit.productKey, hit.name);
+        const fenestraSize = fenestra ? fenestraStartingSize(fenestra.seriesId) : null;
+        const next:LineState={...blankLine(hit.category==="Doors"?"D":hit.category==="Windows"?"W":"O"),productId:hit.productId,fenestra,notes:fenestra?fenestraNote(fenestra):null,description:fenestra?fenestraDescription(fenestra):hit.description||hit.name,manualDescription:!fenestra,measurementUnit:fenestraSize?"mm":"m",widthM:fenestraSize?String(fenestraSize.widthMm):formatMeasurement(hit.widthMm,"m"),heightM:fenestraSize?String(fenestraSize.heightMm):formatMeasurement(hit.heightMm,"m"),quantity:fenestraSize?fenestraStartingMetres(fenestraSize.widthMm):"1",unit:fenestra?"LM":hit.unit,unitPrice:hit.currency===snapshot.currency?String((hit.unitPrice??0)/100):"",designJson:seed?{...seed.designJson,...(image?{previewPng:image,referencePng:image}:{})}:image?{previewPng:image,sourceProductId:hit.productId}:null};
         setSections(previous=>{const key=previous.some(section=>section.key===activeSectionRef.current)?activeSectionRef.current:previous[0]?.key;return previous.map(section=>section.key===key?{...section,lines:section.lines.length===1&&!section.lines[0].description&&!section.lines[0].widthM&&!section.lines[0].unitPrice?[next]:[...section.lines,next]}:section);});
-        setNotice(`${hit.reviewRequired?"OWNER REVIEW REQUIRED. ":""}Product added. ${hit.currency===snapshot.currency?"Confirm the price before sending.":`Enter the price in ${snapshot.currency}; the source price is ${hit.currency}.`}`);
+        setNotice(`${hit.reviewRequired?"OWNER REVIEW REQUIRED. ":""}${fenestra?"Fenestra standard added with an editable per-metre (LM) rate. ":"Product added. "}${hit.currency===snapshot.currency?"Confirm the rate before sending.":`Enter the rate in ${snapshot.currency}; the source price is ${hit.currency}.`}`);
       }catch(error){setNotice(error instanceof Error?error.message:"Could not add the selected product.");}
     };
     window.addEventListener(PRODUCT_SELECTED_EVENT,choose);return()=>window.removeEventListener(PRODUCT_SELECTED_EVENT,choose);
@@ -259,6 +317,7 @@ export function QuoteEditor({
 
   /** Rebuild the description from the dropdowns + size. */
   const autoDescription = (line: LineState): string => {
+    if (line.fenestra && !line.fenestra.descriptionLocked) return fenestraDescription(line.fenestra);
     const widthMm = parseMeasurement(line.widthM, line.measurementUnit);
     const heightMm = parseMeasurement(line.heightM, line.measurementUnit);
     const parts = selectedLabels(line).map((p) => ({ label: p.label, joinWithPrevious: p.join }));
@@ -276,6 +335,25 @@ export function QuoteEditor({
     if (group && option) options.push({ groupId, groupName: group.name, optionId: option.id, label: option.label, priceAdjustment: option.priceAdjustment });
     const next: LineState = { ...line, selected, options };
     if (!line.manualDescription) next.description = autoDescription(next);
+    updateLine(sKey, line.key, next);
+  };
+
+  const changeFenestraOption = (
+    sKey: string,
+    line: LineState,
+    patch: Partial<FenestraStandardChoice>,
+  ) => {
+    if (!line.fenestra) return;
+    const fenestra = { ...line.fenestra, ...patch };
+    const next: LineState = {
+      ...line,
+      fenestra,
+      notes: fenestraNote(fenestra),
+      description:
+        line.manualDescription || fenestra.descriptionLocked
+          ? line.description
+          : fenestraDescription(fenestra),
+    };
     updateLine(sKey, line.key, next);
   };
 
@@ -394,6 +472,18 @@ export function QuoteEditor({
     }));
   }, [sections]);
 
+  /* ---------------- send review ---------------- */
+
+  const reviewChecks = buildReviewChecks({
+    client,
+    sections,
+    calcLines: calcSections.flatMap((section) => section.lines),
+    acceptedSectionId,
+    totals,
+    shareToken: doc?.shareToken,
+    currency: snapshot.currency,
+  });
+
   /* ---------------- persistence ---------------- */
 
   const buildDraft = () => ({
@@ -438,9 +528,9 @@ export function QuoteEditor({
             productId: l.productId ?? l.saved?.productId ?? null,
             seriesId: l.saved?.seriesId ?? null,
             inputUnit: l.measurementUnit,
-            glass: l.saved?.glass ?? null,
-            finish: l.saved?.finish ?? null,
-            notes: l.saved?.notes ?? null,
+            glass: l.fenestra ? fenestraLabel("glassLabels", l.fenestra.glass) : l.saved?.glass ?? null,
+            finish: l.fenestra ? fenestraLabel("colours", l.fenestra.colour) : l.saved?.finish ?? null,
+            notes: l.fenestra ? fenestraNote(l.fenestra) : l.notes ?? l.saved?.notes ?? null,
             designJson: l.designJson ?? l.saved?.designJson ?? null,
             designSvg: l.designSvg ?? l.saved?.designSvg ?? null,
             lengthMm: l.saved?.lengthMm ?? null,
@@ -565,13 +655,14 @@ export function QuoteEditor({
             const seed=historicalLineSeed(project,item);
             const current=activeDrawingLine;
             if(!current)return;
-            updateLine(drawingEditor.sectionKey,drawingEditor.lineKey,{designJson:seed.designJson,designSvg:null,description:seed.description,manualDescription:true,widthM:formatMeasurement(seed.widthMm,current.measurementUnit),heightM:formatMeasurement(seed.heightMm,current.measurementUnit),unit:seed.unit,unitPrice:seed.currency===snapshot.currency?String(seed.unitPrice/100):"",pricingMode:"per_unit",selected:{},options:[]});
+            updateLine(drawingEditor.sectionKey,drawingEditor.lineKey,{designJson:seed.designJson,designSvg:null,description:seed.description,manualDescription:true,fenestra:null,notes:null,widthM:formatMeasurement(seed.widthMm,current.measurementUnit),heightM:formatMeasurement(seed.heightMm,current.measurementUnit),unit:seed.unit,unitPrice:seed.currency===snapshot.currency?String(seed.unitPrice/100):"",pricingMode:"per_unit",selected:{},options:[]});
             setDrawingEditor(null);setNotice(`${seed.reviewRequired?"OWNER REVIEW REQUIRED. ":""}Original drawing and product details applied. Confirm the historical price, then save your ${documentType}.`);
           }} onUseInQuote={(design,png)=>{
             try { const drawing=snapshotQuoteDrawing({...design,description:drawingDescription?buildDescription(design):design.description},png);
               const current=sections.find(s=>s.key===drawingEditor.sectionKey)?.lines.find(l=>l.key===drawingEditor.lineKey);
               if(!current)return;
-              updateLine(drawingEditor.sectionKey,drawingEditor.lineKey,{designJson:{...current.designJson,...drawing.designJson},designSvg:drawing.designSvg,description:drawing.description,manualDescription:true,widthM:formatMeasurement(drawing.widthMm,current.measurementUnit),heightM:formatMeasurement(drawing.heightMm,current.measurementUnit)});
+              const locked = current.fenestra ? { ...current.fenestra, descriptionLocked: true } : null;
+              updateLine(drawingEditor.sectionKey,drawingEditor.lineKey,{designJson:{...current.designJson,...drawing.designJson},designSvg:drawing.designSvg,description:drawing.description,manualDescription:true,fenestra:locked,notes:locked?fenestraNote(locked):current.notes,widthM:formatMeasurement(drawing.widthMm,current.measurementUnit),heightM:formatMeasurement(drawing.heightMm,current.measurementUnit)});
               setDrawingEditor(null);setNotice("Product drawing attached. Save the quotation to keep it with this item.");
             }catch(error){setDrawingError((error as Error).message);}
           }}/>
@@ -583,12 +674,36 @@ export function QuoteEditor({
             <h2>Customer & project</h2>
           </div>
           <div className="field-grid">
-            <label className="field field--span">Reuse customer
-              <select aria-label="Reuse customer" value={client.id ?? ""} onChange={(event) => {
-                const customer = customers.find((item) => item.id === event.target.value);
-                setClient(customer ? { id:customer.id,name:customer.name,contactPerson:customer.contactPerson??"",phone:customer.phone??"",email:customer.email??"",address:customer.address??"",tin:customer.tin??"" } : { id:undefined,name:"",contactPerson:"",phone:"",email:"",address:"",tin:"" });
-              }}><option value="">New customer</option>{customers.map((customer)=><option key={customer.id} value={customer.id}>{customer.name}{customer.phone ? ` · ${customer.phone}` : ""}</option>)}</select>
-            </label>
+            <Field label="Saved customer" span>
+              <CustomerDrawer
+                customers={customers}
+                selectedId={client.id}
+                selectedLabel={client.name}
+                onSelect={(customer) =>
+                  setClient(
+                    customer
+                      ? {
+                          id: customer.id,
+                          name: customer.name,
+                          contactPerson: customer.contactPerson ?? "",
+                          phone: customer.phone ?? "",
+                          email: customer.email ?? "",
+                          address: customer.address ?? "",
+                          tin: customer.tin ?? "",
+                        }
+                      : {
+                          id: undefined,
+                          name: "",
+                          contactPerson: "",
+                          phone: "",
+                          email: "",
+                          address: "",
+                          tin: "",
+                        },
+                  )
+                }
+              />
+            </Field>
             <Field label="Customer name *">
               <input
                 value={client.name}
@@ -715,8 +830,49 @@ export function QuoteEditor({
                 {section.lines.map((line, lIdx) => {
                   const code = coded.lines[lIdx]?.code ?? "";
                   const calculated = calcSections[sIdx].lines[lIdx];
-                  const lineTotal = computeLine(calculated).lineTotal;
+                  const lineResult = computeLine(calculated);
+                  const lineTotal = lineResult.lineTotal;
                   const sqft = calculated.widthMm && calculated.heightMm ? (calculated.widthMm * calculated.heightMm / 92903.04).toFixed(2) : "—";
+                  const calculation: LineCalculation = {
+                    code,
+                    description: line.description,
+                    currency,
+                    unitPrice: calculated.unitPrice,
+                    quantity: calculated.quantity,
+                    widthM: line.widthM,
+                    heightM: line.heightM,
+                    measurementUnit: line.measurementUnit,
+                    widthMm: calculated.widthMm,
+                    heightMm: calculated.heightMm,
+                    pricingMode: line.pricingMode,
+                    areaUnit: line.areaUnit,
+                    minArea: line.minArea,
+                    area: lineResult.area,
+                    unitTotal: lineResult.unitTotal,
+                    lineTotal,
+                    adjustment: calculated.options[0]?.priceAdjustment ?? 0,
+                    unit: line.unit,
+                    options: line.options.map((option) => ({ label: option.label, priceAdjustment: option.priceAdjustment })),
+                    descriptionSource: line.manualDescription
+                      ? "Description kept or typed by staff"
+                      : "Description built from the selected options",
+                    drawingSource: line.designJson?.sourceProductId
+                      ? "Drawing copied from a Studio product"
+                      : line.designJson
+                        ? "Drawing attached and saved with this item"
+                        : "No drawing attached yet",
+                    standardSummary: line.fenestra ? fenestraDescription(line.fenestra) : null,
+                    rateBasisNote: line.fenestra
+                      ? "Fenestra reference rates are per metre (LM). This line keeps that basis; the rate and quantity stay editable."
+                      : null,
+                    provenance: line.fenestra
+                      ? `Fenestra catalogue ${FENESTRA_CATALOGUE_KEY} selected in the editor and saved with this line.`
+                      : null,
+                  };
+                  const fenestra = line.fenestra;
+                  const screenHint = fenestra
+                    ? fenestraScreenOptions().find((option) => option.value === fenestra.screen)?.hint
+                    : null;
                   return (
                     <div className="line-row" key={line.key}>
                       <div className="quote-line-drawing">
@@ -768,6 +924,88 @@ export function QuoteEditor({
                         })}
                       </div>
 
+                      {fenestra && (
+                        <fieldset className="fenestra-standard">
+                          <legend>Fenestra standard · {fenestra.seriesName}</legend>
+                          <p className="fenestra-standard__hint">
+                            Reference catalogue only. These choices update the description; they never
+                            change the rate by themselves.
+                          </p>
+                          <div className="fenestra-standard__grid">
+                            <label>
+                              <span>Operation</span>
+                              <select
+                                value={fenestra.operation}
+                                onChange={(e) => changeFenestraOption(section.key, line, { operation: e.target.value })}
+                              >
+                                {fenestraOperationOptions(fenestra.seriesId).map((option) => (
+                                  <option key={option.value} value={option.value}>{option.label}</option>
+                                ))}
+                              </select>
+                            </label>
+                            <label>
+                              <span>Item type</span>
+                              <select
+                                value={fenestra.itemType}
+                                onChange={(e) => changeFenestraOption(section.key, line, { itemType: e.target.value })}
+                              >
+                                {fenestraItemTypeOptions().map((option) => (
+                                  <option key={option.value} value={option.value}>{option.label}</option>
+                                ))}
+                              </select>
+                            </label>
+                            <label>
+                              <span>Glass</span>
+                              <select
+                                value={fenestra.glass}
+                                onChange={(e) => changeFenestraOption(section.key, line, { glass: e.target.value })}
+                              >
+                                {fenestraGlassOptions().map((option) => (
+                                  <option key={option.value} value={option.value}>{option.label}</option>
+                                ))}
+                              </select>
+                            </label>
+                            <label>
+                              <span>Colour</span>
+                              <select
+                                value={fenestra.colour}
+                                onChange={(e) => changeFenestraOption(section.key, line, { colour: e.target.value })}
+                              >
+                                {fenestraColourOptions().map((option) => (
+                                  <option key={option.value} value={option.value}>{option.label}</option>
+                                ))}
+                              </select>
+                            </label>
+                            <label>
+                              <span>Hardware</span>
+                              <select
+                                value={fenestra.hardware}
+                                onChange={(e) => changeFenestraOption(section.key, line, { hardware: e.target.value })}
+                              >
+                                {fenestraHardwareOptions().map((option) => (
+                                  <option key={option.value} value={option.value}>{option.label}</option>
+                                ))}
+                              </select>
+                            </label>
+                            <label>
+                              <span>Screen</span>
+                              <select
+                                value={fenestra.screen}
+                                onChange={(e) => changeFenestraOption(section.key, line, { screen: e.target.value as "none" | "included" })}
+                              >
+                                {fenestraScreenOptions().map((option) => (
+                                  <option key={option.value} value={option.value}>{option.label}</option>
+                                ))}
+                              </select>
+                              {screenHint && <small>{screenHint}</small>}
+                            </label>
+                          </div>
+                          <p className="fenestra-standard__limits">
+                            {fenestraLimitsText(fenestra.seriesId)} · Rate basis LM (per metre)
+                          </p>
+                        </fieldset>
+                      )}
+
                       <div className="line-row__grid">
                         <div className="field line-row__desc">
                           <label>
@@ -778,12 +1016,15 @@ export function QuoteEditor({
                           </label>
                           <input
                             value={line.description}
-                            onChange={(e) =>
+                            onChange={(e) => {
+                              const locked = fenestra ? { ...fenestra, descriptionLocked: true } : fenestra;
                               updateLine(section.key, line.key, {
                                 description: e.target.value,
                                 manualDescription: true,
-                              })
-                            }
+                                fenestra: locked,
+                                notes: locked ? fenestraNote(locked) : line.notes,
+                              });
+                            }}
                             placeholder="Pick a series and type, or type it yourself"
                           />
                         </div>
@@ -874,9 +1115,14 @@ export function QuoteEditor({
                           <button
                             type="button"
                             className="btn btn--sm btn--ghost"
-                            onClick={() =>
-                              updateLine(section.key, line.key, { manualDescription: true })
-                            }
+                            onClick={() => {
+                              const locked = fenestra ? { ...fenestra, descriptionLocked: true } : fenestra;
+                              updateLine(section.key, line.key, {
+                                manualDescription: true,
+                                fenestra: locked,
+                                notes: locked ? fenestraNote(locked) : line.notes,
+                              });
+                            }}
                           >
                             <Sparkles size={13} /> Keep this text
                           </button>
@@ -886,9 +1132,12 @@ export function QuoteEditor({
                             type="button"
                             className="btn btn--sm btn--ghost"
                             onClick={() => {
-                              const next = { ...line, manualDescription: false };
+                              const unlocked = fenestra ? { ...fenestra, descriptionLocked: false } : fenestra;
+                              const next = { ...line, fenestra: unlocked, manualDescription: false };
                               updateLine(section.key, line.key, {
                                 manualDescription: false,
+                                fenestra: unlocked,
+                                notes: unlocked ? fenestraNote(unlocked) : line.notes,
                                 description: autoDescription(next),
                               });
                             }}
@@ -915,6 +1164,7 @@ export function QuoteEditor({
 
                         <span className="inline-note">Area: {sqft} sqft{line.minArea > 0 ? ` · Minimum billable area: ${line.minArea} ${line.areaUnit}` : ""}</span>
                         <span className="line-row__total">{formatMoney(lineTotal, currency)}</span>
+                        <LineCalculationDetails {...calculation} />
                       </div>
                     </div>
                   );
@@ -1114,6 +1364,18 @@ export function QuoteEditor({
           </div>
         </section>
 
+        {isEdit && doc?.status !== "draft" && (
+          <section className="card">
+            <div className="card__head">
+              <h2>Ready to share</h2>
+            </div>
+            <ShareLinkButton
+              shareToken={doc?.shareToken}
+              documentLabel={`${doc?.number ?? documentType} client link`}
+            />
+          </section>
+        )}
+
         {notice && <div className="inline-note">{notice}</div>}
 
         <div className="sticky-save">
@@ -1136,16 +1398,25 @@ export function QuoteEditor({
           ))}
           {isEdit && documentType === "quote" && doc?.status === "draft" && (
             <button
+              id="quote-review"
               type="button"
               className="btn"
               disabled={busy || saving}
-              onClick={() => action({ action: "status", status: "sent" })}
+              onClick={() => setReviewOpen(true)}
             >
-              <Send size={16} /> Mark sent
+              <Send size={16} /> Review & mark sent
             </button>
           )}
         </div>
       </aside>
+
+      <ReviewSendDialog
+        open={reviewOpen}
+        onOpenChange={setReviewOpen}
+        checks={reviewChecks}
+        documentLabel={doc?.number ?? "this document"}
+        onConfirm={() => void action({ action: "status", status: "sent" })}
+      />
     </div>
   );
 }

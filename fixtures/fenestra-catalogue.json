@@ -1,0 +1,1385 @@
+{
+  "version": 1,
+  "source": "glass-app/src/domain/catalogue.ts",
+  "series": [
+    {
+      "id": "alu-cas-50",
+      "name": "Aluminum Casement/Awning 50",
+      "material": "aluminum",
+      "family": "Casement/Awning",
+      "face": 50,
+      "rebate": 10,
+      "stile": 32,
+      "sashClear": 3,
+      "overlap": 18,
+      "rate": 420,
+      "maxPanelWidth": 1100,
+      "maxHeight": 2100,
+      "roRules": {
+        "std": {
+          "measureType": "std",
+          "label": "Std RO",
+          "widthAdd": 13,
+          "heightAdd": 13,
+          "headExtra": 0
+        },
+        "masonry": {
+          "measureType": "masonry",
+          "label": "Masonry — top of riser / bottom of head",
+          "widthAdd": 102,
+          "heightAdd": 64,
+          "headExtra": 0
+        },
+        "none": {
+          "measureType": "none",
+          "label": "DLO only",
+          "widthAdd": 0,
+          "heightAdd": 0,
+          "headExtra": 0
+        }
+      },
+      "operations": [
+        "casement1",
+        "casement2",
+        "awning",
+        "tilt_turn",
+        "fixed"
+      ]
+    },
+    {
+      "id": "alu-cas-70",
+      "name": "Aluminum Casement/Awning 70",
+      "material": "aluminum",
+      "family": "Casement/Awning",
+      "face": 70,
+      "rebate": 12,
+      "stile": 35,
+      "sashClear": 3,
+      "overlap": 20,
+      "rate": 560,
+      "maxPanelWidth": 1400,
+      "maxHeight": 2400,
+      "roRules": {
+        "std": {
+          "measureType": "std",
+          "label": "Std RO",
+          "widthAdd": 13,
+          "heightAdd": 13,
+          "headExtra": 0
+        },
+        "masonry": {
+          "measureType": "masonry",
+          "label": "Masonry — top of riser / bottom of head",
+          "widthAdd": 102,
+          "heightAdd": 64,
+          "headExtra": 0
+        },
+        "none": {
+          "measureType": "none",
+          "label": "DLO only",
+          "widthAdd": 0,
+          "heightAdd": 0,
+          "headExtra": 0
+        }
+      },
+      "operations": [
+        "casement1",
+        "casement2",
+        "awning",
+        "tilt_turn",
+        "fixed"
+      ]
+    },
+    {
+      "id": "alu-sld-70",
+      "name": "Aluminum Sliding Window 70",
+      "material": "aluminum",
+      "family": "Sliding Window",
+      "face": 70,
+      "rebate": 12,
+      "stile": 35,
+      "sashClear": 3,
+      "overlap": 20,
+      "rate": 540,
+      "maxPanelWidth": 1500,
+      "maxHeight": 2400,
+      "roRules": {
+        "std": {
+          "measureType": "std",
+          "label": "Std RO",
+          "widthAdd": 13,
+          "heightAdd": 13,
+          "headExtra": 0
+        },
+        "masonry": {
+          "measureType": "masonry",
+          "label": "Masonry — top of riser / bottom of head",
+          "widthAdd": 102,
+          "heightAdd": 64,
+          "headExtra": 0
+        },
+        "none": {
+          "measureType": "none",
+          "label": "DLO only",
+          "widthAdd": 0,
+          "heightAdd": 0,
+          "headExtra": 0
+        }
+      },
+      "operations": [
+        "sliding2",
+        "sliding3",
+        "sliding4",
+        "fixed"
+      ]
+    },
+    {
+      "id": "alu-sld-100",
+      "name": "Aluminum Sliding Window 100",
+      "material": "aluminum",
+      "family": "Sliding Window",
+      "face": 100,
+      "rebate": 15,
+      "stile": 42,
+      "sashClear": 4,
+      "overlap": 24,
+      "rate": 720,
+      "maxPanelWidth": 1800,
+      "maxHeight": 2700,
+      "roRules": {
+        "std": {
+          "measureType": "std",
+          "label": "Std RO",
+          "widthAdd": 13,
+          "heightAdd": 13,
+          "headExtra": 0
+        },
+        "masonry": {
+          "measureType": "masonry",
+          "label": "Masonry — top of riser / bottom of head",
+          "widthAdd": 102,
+          "heightAdd": 64,
+          "headExtra": 0
+        },
+        "none": {
+          "measureType": "none",
+          "label": "DLO only",
+          "widthAdd": 0,
+          "heightAdd": 0,
+          "headExtra": 0
+        }
+      },
+      "operations": [
+        "sliding2",
+        "sliding3",
+        "sliding4",
+        "fixed"
+      ]
+    },
+    {
+      "id": "alu-door-sld",
+      "name": "Aluminum Sliding/Patio Door",
+      "material": "aluminum",
+      "family": "Door",
+      "face": 90,
+      "rebate": 14,
+      "stile": 40,
+      "sashClear": 4,
+      "overlap": 22,
+      "rate": 780,
+      "maxPanelWidth": 1600,
+      "maxHeight": 2700,
+      "roRules": {
+        "std": {
+          "measureType": "std",
+          "label": "Std RO",
+          "widthAdd": 13,
+          "heightAdd": 13,
+          "headExtra": 0
+        },
+        "masonry": {
+          "measureType": "masonry",
+          "label": "Masonry — top of riser / bottom of head",
+          "widthAdd": 102,
+          "heightAdd": 64,
+          "headExtra": 0
+        },
+        "none": {
+          "measureType": "none",
+          "label": "DLO only",
+          "widthAdd": 0,
+          "heightAdd": 0,
+          "headExtra": 0
+        }
+      },
+      "operations": [
+        "door_hinged",
+        "door_sliding2",
+        "door_patio",
+        "door_multi_slide",
+        "door_pocket",
+        "door_bifold",
+        "fixed"
+      ]
+    },
+    {
+      "id": "alu-multi",
+      "name": "Aluminum Multi-Slide Door",
+      "material": "aluminum",
+      "family": "Door",
+      "face": 100,
+      "rebate": 15,
+      "stile": 44,
+      "sashClear": 4,
+      "overlap": 24,
+      "rate": 920,
+      "maxPanelWidth": 1500,
+      "maxHeight": 3000,
+      "roRules": {
+        "std": {
+          "measureType": "std",
+          "label": "Std RO",
+          "widthAdd": 13,
+          "heightAdd": 13,
+          "headExtra": 0
+        },
+        "masonry": {
+          "measureType": "masonry",
+          "label": "Masonry — top of riser / bottom of head",
+          "widthAdd": 102,
+          "heightAdd": 64,
+          "headExtra": 0
+        },
+        "none": {
+          "measureType": "none",
+          "label": "DLO only",
+          "widthAdd": 0,
+          "heightAdd": 0,
+          "headExtra": 0
+        }
+      },
+      "operations": [
+        "door_hinged",
+        "door_sliding2",
+        "door_patio",
+        "door_multi_slide",
+        "door_pocket",
+        "door_bifold",
+        "fixed"
+      ]
+    },
+    {
+      "id": "pvc-cas-60",
+      "name": "PVC Casement/Awning 60",
+      "material": "pvc",
+      "family": "Casement/Awning",
+      "face": 60,
+      "rebate": 12,
+      "stile": 38,
+      "sashClear": 4,
+      "overlap": 20,
+      "rate": 480,
+      "maxPanelWidth": 1000,
+      "maxHeight": 2200,
+      "roRules": {
+        "std": {
+          "measureType": "std",
+          "label": "Std RO",
+          "widthAdd": 13,
+          "heightAdd": 13,
+          "headExtra": 0
+        },
+        "masonry": {
+          "measureType": "masonry",
+          "label": "Masonry — top of riser / bottom of head",
+          "widthAdd": 102,
+          "heightAdd": 64,
+          "headExtra": 0
+        },
+        "none": {
+          "measureType": "none",
+          "label": "DLO only",
+          "widthAdd": 0,
+          "heightAdd": 0,
+          "headExtra": 0
+        }
+      },
+      "operations": [
+        "casement1",
+        "casement2",
+        "awning",
+        "tilt_turn",
+        "fixed"
+      ]
+    },
+    {
+      "id": "pvc-cas-70",
+      "name": "PVC Casement/Awning 70",
+      "material": "pvc",
+      "family": "Casement/Awning",
+      "face": 72,
+      "rebate": 14,
+      "stile": 40,
+      "sashClear": 4,
+      "overlap": 20,
+      "rate": 560,
+      "maxPanelWidth": 1200,
+      "maxHeight": 2400,
+      "roRules": {
+        "std": {
+          "measureType": "std",
+          "label": "Std RO",
+          "widthAdd": 13,
+          "heightAdd": 13,
+          "headExtra": 0
+        },
+        "masonry": {
+          "measureType": "masonry",
+          "label": "Masonry — top of riser / bottom of head",
+          "widthAdd": 102,
+          "heightAdd": 64,
+          "headExtra": 0
+        },
+        "none": {
+          "measureType": "none",
+          "label": "DLO only",
+          "widthAdd": 0,
+          "heightAdd": 0,
+          "headExtra": 0
+        }
+      },
+      "operations": [
+        "casement1",
+        "casement2",
+        "awning",
+        "tilt_turn",
+        "fixed"
+      ]
+    },
+    {
+      "id": "pvc-sld-60",
+      "name": "PVC Sliding Window 60",
+      "material": "pvc",
+      "family": "Sliding Window",
+      "face": 60,
+      "rebate": 12,
+      "stile": 38,
+      "sashClear": 4,
+      "overlap": 20,
+      "rate": 460,
+      "maxPanelWidth": 1200,
+      "maxHeight": 2100,
+      "roRules": {
+        "std": {
+          "measureType": "std",
+          "label": "Std RO",
+          "widthAdd": 13,
+          "heightAdd": 13,
+          "headExtra": 0
+        },
+        "masonry": {
+          "measureType": "masonry",
+          "label": "Masonry — top of riser / bottom of head",
+          "widthAdd": 102,
+          "heightAdd": 64,
+          "headExtra": 0
+        },
+        "none": {
+          "measureType": "none",
+          "label": "DLO only",
+          "widthAdd": 0,
+          "heightAdd": 0,
+          "headExtra": 0
+        }
+      },
+      "operations": [
+        "sliding2",
+        "sliding3",
+        "sliding4",
+        "fixed"
+      ]
+    },
+    {
+      "id": "pvc-sld-80",
+      "name": "PVC Sliding Window 80",
+      "material": "pvc",
+      "family": "Sliding Window",
+      "face": 80,
+      "rebate": 14,
+      "stile": 42,
+      "sashClear": 4,
+      "overlap": 22,
+      "rate": 600,
+      "maxPanelWidth": 1400,
+      "maxHeight": 2400,
+      "roRules": {
+        "std": {
+          "measureType": "std",
+          "label": "Std RO",
+          "widthAdd": 13,
+          "heightAdd": 13,
+          "headExtra": 0
+        },
+        "masonry": {
+          "measureType": "masonry",
+          "label": "Masonry — top of riser / bottom of head",
+          "widthAdd": 102,
+          "heightAdd": 64,
+          "headExtra": 0
+        },
+        "none": {
+          "measureType": "none",
+          "label": "DLO only",
+          "widthAdd": 0,
+          "heightAdd": 0,
+          "headExtra": 0
+        }
+      },
+      "operations": [
+        "sliding2",
+        "sliding3",
+        "sliding4",
+        "fixed"
+      ]
+    },
+    {
+      "id": "pvc-patio",
+      "name": "PVC Sliding Patio Door",
+      "material": "pvc",
+      "family": "Door",
+      "face": 80,
+      "rebate": 14,
+      "stile": 42,
+      "sashClear": 4,
+      "overlap": 22,
+      "rate": 680,
+      "maxPanelWidth": 1400,
+      "maxHeight": 2400,
+      "roRules": {
+        "std": {
+          "measureType": "std",
+          "label": "Std RO",
+          "widthAdd": 13,
+          "heightAdd": 13,
+          "headExtra": 0
+        },
+        "masonry": {
+          "measureType": "masonry",
+          "label": "Masonry — top of riser / bottom of head",
+          "widthAdd": 102,
+          "heightAdd": 64,
+          "headExtra": 0
+        },
+        "none": {
+          "measureType": "none",
+          "label": "DLO only",
+          "widthAdd": 0,
+          "heightAdd": 0,
+          "headExtra": 0
+        }
+      },
+      "operations": [
+        "door_hinged",
+        "door_sliding2",
+        "door_patio",
+        "door_multi_slide",
+        "door_pocket",
+        "door_bifold",
+        "fixed"
+      ]
+    },
+    {
+      "id": "pvc-lift",
+      "name": "PVC Lift & Slide Door",
+      "material": "pvc",
+      "family": "Door",
+      "face": 90,
+      "rebate": 16,
+      "stile": 46,
+      "sashClear": 4,
+      "overlap": 24,
+      "rate": 880,
+      "maxPanelWidth": 1600,
+      "maxHeight": 2600,
+      "roRules": {
+        "std": {
+          "measureType": "std",
+          "label": "Std RO",
+          "widthAdd": 13,
+          "heightAdd": 13,
+          "headExtra": 0
+        },
+        "masonry": {
+          "measureType": "masonry",
+          "label": "Masonry — top of riser / bottom of head",
+          "widthAdd": 102,
+          "heightAdd": 64,
+          "headExtra": 0
+        },
+        "none": {
+          "measureType": "none",
+          "label": "DLO only",
+          "widthAdd": 0,
+          "heightAdd": 0,
+          "headExtra": 0
+        }
+      },
+      "operations": [
+        "door_hinged",
+        "door_sliding2",
+        "door_patio",
+        "door_multi_slide",
+        "door_pocket",
+        "door_bifold",
+        "fixed"
+      ]
+    },
+    {
+      "id": "wood-cas",
+      "name": "Wood Casement/Awning",
+      "material": "wood",
+      "family": "Casement/Awning",
+      "face": 68,
+      "rebate": 14,
+      "stile": 40,
+      "sashClear": 4,
+      "overlap": 18,
+      "rate": 820,
+      "maxPanelWidth": 1100,
+      "maxHeight": 2300,
+      "roRules": {
+        "std": {
+          "measureType": "std",
+          "label": "Std RO",
+          "widthAdd": 13,
+          "heightAdd": 13,
+          "headExtra": 0
+        },
+        "masonry": {
+          "measureType": "masonry",
+          "label": "Masonry — top of riser / bottom of head",
+          "widthAdd": 102,
+          "heightAdd": 64,
+          "headExtra": 0
+        },
+        "none": {
+          "measureType": "none",
+          "label": "DLO only",
+          "widthAdd": 0,
+          "heightAdd": 0,
+          "headExtra": 0
+        }
+      },
+      "operations": [
+        "casement1",
+        "casement2",
+        "awning",
+        "tilt_turn",
+        "fixed"
+      ]
+    },
+    {
+      "id": "wood-sld",
+      "name": "Wood Sliding Window",
+      "material": "wood",
+      "family": "Sliding Window",
+      "face": 72,
+      "rebate": 14,
+      "stile": 42,
+      "sashClear": 4,
+      "overlap": 20,
+      "rate": 860,
+      "maxPanelWidth": 1200,
+      "maxHeight": 2300,
+      "roRules": {
+        "std": {
+          "measureType": "std",
+          "label": "Std RO",
+          "widthAdd": 13,
+          "heightAdd": 13,
+          "headExtra": 0
+        },
+        "masonry": {
+          "measureType": "masonry",
+          "label": "Masonry — top of riser / bottom of head",
+          "widthAdd": 102,
+          "heightAdd": 64,
+          "headExtra": 0
+        },
+        "none": {
+          "measureType": "none",
+          "label": "DLO only",
+          "widthAdd": 0,
+          "heightAdd": 0,
+          "headExtra": 0
+        }
+      },
+      "operations": [
+        "sliding2",
+        "sliding3",
+        "sliding4",
+        "fixed"
+      ]
+    },
+    {
+      "id": "wood-door",
+      "name": "Wood Door",
+      "material": "wood",
+      "family": "Door",
+      "face": 80,
+      "rebate": 16,
+      "stile": 45,
+      "sashClear": 4,
+      "overlap": 20,
+      "rate": 980,
+      "maxPanelWidth": 1200,
+      "maxHeight": 2400,
+      "roRules": {
+        "std": {
+          "measureType": "std",
+          "label": "Std RO",
+          "widthAdd": 13,
+          "heightAdd": 13,
+          "headExtra": 0
+        },
+        "masonry": {
+          "measureType": "masonry",
+          "label": "Masonry — top of riser / bottom of head",
+          "widthAdd": 102,
+          "heightAdd": 64,
+          "headExtra": 0
+        },
+        "none": {
+          "measureType": "none",
+          "label": "DLO only",
+          "widthAdd": 0,
+          "heightAdd": 0,
+          "headExtra": 0
+        }
+      },
+      "operations": [
+        "door_hinged",
+        "door_sliding2",
+        "door_patio",
+        "door_multi_slide",
+        "door_pocket",
+        "door_bifold",
+        "fixed"
+      ]
+    },
+    {
+      "id": "fg-door",
+      "name": "Fiberglass Door",
+      "material": "fiberglass",
+      "family": "Door",
+      "face": 75,
+      "rebate": 14,
+      "stile": 42,
+      "sashClear": 4,
+      "overlap": 20,
+      "rate": 760,
+      "maxPanelWidth": 1200,
+      "maxHeight": 2400,
+      "roRules": {
+        "std": {
+          "measureType": "std",
+          "label": "Std RO",
+          "widthAdd": 13,
+          "heightAdd": 13,
+          "headExtra": 0
+        },
+        "masonry": {
+          "measureType": "masonry",
+          "label": "Masonry — top of riser / bottom of head",
+          "widthAdd": 102,
+          "heightAdd": 64,
+          "headExtra": 0
+        },
+        "none": {
+          "measureType": "none",
+          "label": "DLO only",
+          "widthAdd": 0,
+          "heightAdd": 0,
+          "headExtra": 0
+        }
+      },
+      "operations": [
+        "door_hinged",
+        "door_sliding2",
+        "door_patio",
+        "door_multi_slide",
+        "door_pocket",
+        "door_bifold",
+        "fixed"
+      ]
+    },
+    {
+      "id": "fg-cas",
+      "name": "Fiberglass Casement/Awning",
+      "material": "fiberglass",
+      "family": "Casement/Awning",
+      "face": 70,
+      "rebate": 14,
+      "stile": 40,
+      "sashClear": 4,
+      "overlap": 20,
+      "rate": 740,
+      "maxPanelWidth": 1200,
+      "maxHeight": 2400,
+      "roRules": {
+        "std": {
+          "measureType": "std",
+          "label": "Std RO",
+          "widthAdd": 13,
+          "heightAdd": 13,
+          "headExtra": 0
+        },
+        "masonry": {
+          "measureType": "masonry",
+          "label": "Masonry — top of riser / bottom of head",
+          "widthAdd": 102,
+          "heightAdd": 64,
+          "headExtra": 0
+        },
+        "none": {
+          "measureType": "none",
+          "label": "DLO only",
+          "widthAdd": 0,
+          "heightAdd": 0,
+          "headExtra": 0
+        }
+      },
+      "operations": [
+        "casement1",
+        "casement2",
+        "awning",
+        "tilt_turn",
+        "fixed"
+      ]
+    },
+    {
+      "id": "sealed",
+      "name": "Sealed Unit (IGU)",
+      "material": "glass",
+      "family": "Specialty",
+      "face": 20,
+      "rebate": 8,
+      "stile": 20,
+      "sashClear": 0,
+      "overlap": 0,
+      "rate": 300,
+      "maxPanelWidth": 2400,
+      "maxHeight": 2400,
+      "roRules": {
+        "std": {
+          "measureType": "std",
+          "label": "Std RO",
+          "widthAdd": 13,
+          "heightAdd": 13,
+          "headExtra": 0
+        },
+        "masonry": {
+          "measureType": "masonry",
+          "label": "Masonry — top of riser / bottom of head",
+          "widthAdd": 102,
+          "heightAdd": 64,
+          "headExtra": 0
+        },
+        "none": {
+          "measureType": "none",
+          "label": "DLO only",
+          "widthAdd": 0,
+          "heightAdd": 0,
+          "headExtra": 0
+        }
+      },
+      "operations": [
+        "sealed_unit",
+        "fixed"
+      ]
+    },
+    {
+      "id": "bay",
+      "name": "Bay / Bow Window",
+      "material": "aluminum",
+      "family": "Specialty",
+      "face": 70,
+      "rebate": 12,
+      "stile": 35,
+      "sashClear": 3,
+      "overlap": 20,
+      "rate": 700,
+      "maxPanelWidth": 1200,
+      "maxHeight": 2400,
+      "roRules": {
+        "std": {
+          "measureType": "std",
+          "label": "Std RO",
+          "widthAdd": 13,
+          "heightAdd": 13,
+          "headExtra": 0
+        },
+        "masonry": {
+          "measureType": "masonry",
+          "label": "Masonry — top of riser / bottom of head",
+          "widthAdd": 102,
+          "heightAdd": 64,
+          "headExtra": 0
+        },
+        "none": {
+          "measureType": "none",
+          "label": "DLO only",
+          "widthAdd": 0,
+          "heightAdd": 0,
+          "headExtra": 0
+        }
+      },
+      "operations": [
+        "bay",
+        "fixed"
+      ]
+    },
+    {
+      "id": "garden",
+      "name": "Garden Window",
+      "material": "aluminum",
+      "family": "Specialty",
+      "face": 60,
+      "rebate": 10,
+      "stile": 32,
+      "sashClear": 3,
+      "overlap": 18,
+      "rate": 650,
+      "maxPanelWidth": 1200,
+      "maxHeight": 1500,
+      "roRules": {
+        "std": {
+          "measureType": "std",
+          "label": "Std RO",
+          "widthAdd": 13,
+          "heightAdd": 13,
+          "headExtra": 0
+        },
+        "masonry": {
+          "measureType": "masonry",
+          "label": "Masonry — top of riser / bottom of head",
+          "widthAdd": 102,
+          "heightAdd": 64,
+          "headExtra": 0
+        },
+        "none": {
+          "measureType": "none",
+          "label": "DLO only",
+          "widthAdd": 0,
+          "heightAdd": 0,
+          "headExtra": 0
+        }
+      },
+      "operations": [
+        "garden",
+        "fixed"
+      ]
+    },
+    {
+      "id": "skylight",
+      "name": "Skylight",
+      "material": "aluminum",
+      "family": "Specialty",
+      "face": 70,
+      "rebate": 12,
+      "stile": 35,
+      "sashClear": 0,
+      "overlap": 0,
+      "rate": 800,
+      "maxPanelWidth": 1500,
+      "maxHeight": 1500,
+      "roRules": {
+        "std": {
+          "measureType": "std",
+          "label": "Std RO",
+          "widthAdd": 13,
+          "heightAdd": 13,
+          "headExtra": 0
+        },
+        "masonry": {
+          "measureType": "masonry",
+          "label": "Masonry — top of riser / bottom of head",
+          "widthAdd": 102,
+          "heightAdd": 64,
+          "headExtra": 0
+        },
+        "none": {
+          "measureType": "none",
+          "label": "DLO only",
+          "widthAdd": 0,
+          "heightAdd": 0,
+          "headExtra": 0
+        }
+      },
+      "operations": [
+        "skylight",
+        "fixed"
+      ]
+    },
+    {
+      "id": "screen",
+      "name": "Screen Only",
+      "material": "screen",
+      "family": "Specialty",
+      "face": 25,
+      "rebate": 6,
+      "stile": 20,
+      "sashClear": 2,
+      "overlap": 0,
+      "rate": 180,
+      "maxPanelWidth": 2000,
+      "maxHeight": 2400,
+      "roRules": {
+        "std": {
+          "measureType": "std",
+          "label": "Std RO",
+          "widthAdd": 13,
+          "heightAdd": 13,
+          "headExtra": 0
+        },
+        "masonry": {
+          "measureType": "masonry",
+          "label": "Masonry — top of riser / bottom of head",
+          "widthAdd": 102,
+          "heightAdd": 64,
+          "headExtra": 0
+        },
+        "none": {
+          "measureType": "none",
+          "label": "DLO only",
+          "widthAdd": 0,
+          "heightAdd": 0,
+          "headExtra": 0
+        }
+      },
+      "operations": [
+        "screen_only",
+        "fixed"
+      ]
+    },
+    {
+      "id": "dh",
+      "name": "Double Hung",
+      "material": "aluminum",
+      "family": "Sliding Window",
+      "face": 65,
+      "rebate": 12,
+      "stile": 34,
+      "sashClear": 3,
+      "overlap": 0,
+      "rate": 520,
+      "maxPanelWidth": 1200,
+      "maxHeight": 2200,
+      "roRules": {
+        "std": {
+          "measureType": "std",
+          "label": "Std RO",
+          "widthAdd": 13,
+          "heightAdd": 13,
+          "headExtra": 0
+        },
+        "masonry": {
+          "measureType": "masonry",
+          "label": "Masonry — top of riser / bottom of head",
+          "widthAdd": 102,
+          "heightAdd": 64,
+          "headExtra": 0
+        },
+        "none": {
+          "measureType": "none",
+          "label": "DLO only",
+          "widthAdd": 0,
+          "heightAdd": 0,
+          "headExtra": 0
+        }
+      },
+      "operations": [
+        "sliding2",
+        "fixed"
+      ]
+    }
+  ],
+  "materialLabels": {
+    "aluminum": "Aluminum",
+    "pvc": "PVC / uPVC",
+    "wood": "Wood",
+    "fiberglass": "Fiberglass",
+    "composite": "Composite",
+    "glass": "Glass / IGU",
+    "screen": "Screen"
+  },
+  "operationLabels": {
+    "fixed": "Fixed / Picture",
+    "sliding2": "Sliding — 2 panel",
+    "sliding3": "Sliding — 3 panel",
+    "sliding4": "Sliding — 4 panel",
+    "casement1": "Casement — 1 sash",
+    "casement2": "Casement — 2 sash",
+    "awning": "Awning / Top-hung",
+    "tilt_turn": "Tilt & Turn",
+    "door_hinged": "Hinged Door",
+    "door_sliding2": "Sliding Door — 2 panel",
+    "door_patio": "Patio Door",
+    "door_multi_slide": "Multi-Slide Door",
+    "door_pocket": "Pocket Door",
+    "door_bifold": "Bi-fold Door",
+    "bay": "Bay / Bow Window",
+    "garden": "Garden Window",
+    "skylight": "Skylight",
+    "sealed_unit": "Sealed Unit (IGU)",
+    "screen_only": "Screen Only"
+  },
+  "itemTypes": {
+    "custom": {
+      "label": "Custom design",
+      "profile": 1,
+      "glass": 1,
+      "hardware": 1,
+      "labour": 1
+    },
+    "stdDesign": {
+      "label": "Std design",
+      "profile": 0.94,
+      "glass": 0.96,
+      "hardware": 0.96,
+      "labour": 0.94
+    },
+    "stdSize": {
+      "label": "Std size product",
+      "profile": 0.86,
+      "glass": 0.88,
+      "hardware": 0.9,
+      "labour": 0.86
+    },
+    "stdEditable": {
+      "label": "Std editable product",
+      "profile": 0.9,
+      "glass": 0.92,
+      "hardware": 0.93,
+      "labour": 0.9
+    },
+    "stock": {
+      "label": "Stock product",
+      "profile": 0.8,
+      "glass": 0.84,
+      "hardware": 0.85,
+      "labour": 0.7
+    }
+  },
+  "glassLabels": {
+    "clear": "Clear 6 mm",
+    "lam": "Laminated 6.38 mm",
+    "temp": "Tempered 6 mm",
+    "dgu": "Double glazed 6+12+6",
+    "tinted": "Tinted / Reflective 6 mm",
+    "lowe": "Low-E DGU"
+  },
+  "hardwareLabels": {
+    "none": "None",
+    "std": "Standard",
+    "prem": "Premium",
+    "heavy": "Heavy duty"
+  },
+  "colours": {
+    "id": "colour",
+    "category": "Finish",
+    "name": "Colour",
+    "defaultValue": "WH",
+    "answers": [
+      {
+        "code": "WH",
+        "label": "White",
+        "rgb": [
+          242,
+          242,
+          240
+        ],
+        "adjust": 0
+      },
+      {
+        "code": "CL",
+        "label": "Clay / Beige",
+        "rgb": [
+          200,
+          184,
+          166
+        ],
+        "adjust": 0
+      },
+      {
+        "code": "SD",
+        "label": "Sandstone",
+        "rgb": [
+          216,
+          203,
+          176
+        ],
+        "adjust": 0
+      },
+      {
+        "code": "GR",
+        "label": "Green",
+        "rgb": [
+          74,
+          95,
+          74
+        ],
+        "adjust": 0
+      },
+      {
+        "code": "BR",
+        "label": "Brown / Oak",
+        "rgb": [
+          120,
+          82,
+          52
+        ],
+        "adjust": 0.02
+      },
+      {
+        "code": "GY",
+        "label": "Grey",
+        "rgb": [
+          130,
+          136,
+          142
+        ],
+        "adjust": 0
+      },
+      {
+        "code": "BK",
+        "label": "Black",
+        "rgb": [
+          26,
+          26,
+          26
+        ],
+        "adjust": 0.03
+      },
+      {
+        "code": "AL",
+        "label": "Almond",
+        "rgb": [
+          232,
+          220,
+          200
+        ],
+        "adjust": 0
+      },
+      {
+        "code": "ML",
+        "label": "Mill (raw)",
+        "rgb": [
+          196,
+          200,
+          204
+        ],
+        "adjust": -0.04
+      },
+      {
+        "code": "AN",
+        "label": "Anodised",
+        "rgb": [
+          176,
+          180,
+          184
+        ],
+        "adjust": 0.06
+      },
+      {
+        "code": "WD",
+        "label": "Woodgrain foil",
+        "rgb": [
+          150,
+          110,
+          70
+        ],
+        "adjust": 0.1
+      },
+      {
+        "code": "CU",
+        "label": "Custom (specify)",
+        "rgb": [
+          128,
+          128,
+          128
+        ],
+        "adjust": 0.12,
+        "custom": true
+      }
+    ]
+  },
+  "options": [
+    {
+      "id": "colour",
+      "category": "Finish",
+      "name": "Colour",
+      "defaultValue": "WH",
+      "answers": [
+        {
+          "code": "WH",
+          "label": "White",
+          "rgb": [
+            242,
+            242,
+            240
+          ],
+          "adjust": 0
+        },
+        {
+          "code": "CL",
+          "label": "Clay / Beige",
+          "rgb": [
+            200,
+            184,
+            166
+          ],
+          "adjust": 0
+        },
+        {
+          "code": "SD",
+          "label": "Sandstone",
+          "rgb": [
+            216,
+            203,
+            176
+          ],
+          "adjust": 0
+        },
+        {
+          "code": "GR",
+          "label": "Green",
+          "rgb": [
+            74,
+            95,
+            74
+          ],
+          "adjust": 0
+        },
+        {
+          "code": "BR",
+          "label": "Brown / Oak",
+          "rgb": [
+            120,
+            82,
+            52
+          ],
+          "adjust": 0.02
+        },
+        {
+          "code": "GY",
+          "label": "Grey",
+          "rgb": [
+            130,
+            136,
+            142
+          ],
+          "adjust": 0
+        },
+        {
+          "code": "BK",
+          "label": "Black",
+          "rgb": [
+            26,
+            26,
+            26
+          ],
+          "adjust": 0.03
+        },
+        {
+          "code": "AL",
+          "label": "Almond",
+          "rgb": [
+            232,
+            220,
+            200
+          ],
+          "adjust": 0
+        },
+        {
+          "code": "ML",
+          "label": "Mill (raw)",
+          "rgb": [
+            196,
+            200,
+            204
+          ],
+          "adjust": -0.04
+        },
+        {
+          "code": "AN",
+          "label": "Anodised",
+          "rgb": [
+            176,
+            180,
+            184
+          ],
+          "adjust": 0.06
+        },
+        {
+          "code": "WD",
+          "label": "Woodgrain foil",
+          "rgb": [
+            150,
+            110,
+            70
+          ],
+          "adjust": 0.1
+        },
+        {
+          "code": "CU",
+          "label": "Custom (specify)",
+          "rgb": [
+            128,
+            128,
+            128
+          ],
+          "adjust": 0.12,
+          "custom": true
+        }
+      ]
+    }
+  ],
+  "grilleOptions": [
+    "None",
+    "Colonial",
+    "Prairie",
+    "Perimeter",
+    "SDL",
+    "GBG"
+  ],
+  "sillOptions": [
+    "Standard",
+    "Sloped",
+    "Flush",
+    "Extended",
+    "No sill"
+  ],
+  "rates": {
+    "glass": {
+      "clear": 850,
+      "lam": 1450,
+      "temp": 1900,
+      "dgu": 2600,
+      "tinted": 1700,
+      "lowe": 3200
+    },
+    "hardware": {
+      "none": 0,
+      "std": 1200,
+      "prem": 2600,
+      "heavy": 4200
+    },
+    "screen": 450,
+    "labour": 650,
+    "stockBarLength": 6000,
+    "customColourUplift": 0.12,
+    "twoToneUplift": 0.08,
+    "rushUplift": 0.15
+  }
+}

@@ -53,6 +53,8 @@ export default async function QuoteDetailPage({
           total={doc.total}
           currency={doc.currency}
           type="quote"
+          locked={doc.status === "draft"}
+          reviewTargetId="quote-review"
         />
       </div>
 

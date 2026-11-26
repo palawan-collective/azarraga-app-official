@@ -10,6 +10,7 @@ export type ProductSearchHit = {
   sourceDate: string | null; reviewRequired: boolean;
   series?: string; glass?: string; finish?: string; productType?: string;
   itemCode?: string;
+  productKey?: string | null;
 };
 export type ProductSearchPage = { items: ProductSearchHit[]; total: number; page: number; pageSize: number; totalPages: number };
 export type ProductPageSize = 50 | 100 | 250 | "all";

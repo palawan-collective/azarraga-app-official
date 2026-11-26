@@ -9,6 +9,7 @@ test("owner can reach designs, products and past jobs directly", () => {
 });
 
 test("quote and invoice details retain their section", () => {
+  expect(ownerSection("/work")).toBe("work");
   expect(ownerSection("/quotes/preview-quote")).toBe("quotes");
   expect(ownerSection("/quotes/new")).toBe("quotes");
   expect(ownerSection("/invoices/preview-invoice")).toBe("invoices");

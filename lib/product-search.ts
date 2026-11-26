@@ -2,6 +2,7 @@ import { getDb, readySchema } from "./db";
 import { productMetadata, readyAssistant } from "./assistant/store";
 import { getCatalogSnapshot, listProjects } from "./catalog-store";
 import { historicalLineSeed } from "./historical-line";
+import { productSearchUnit } from "./fenestra-standard";
 import type { ProductSearchHit, ProductSearchOptions, ProductSearchPage, ProductSearchCategory } from "./product-search-types";
 
 const categoryOf=(name:string):ProductSearchCategory=>/door/i.test(name)?"Doors":/window/i.test(name)?"Windows":"Others";
@@ -39,7 +40,7 @@ export async function searchProducts(options:ProductSearchOptions):Promise<Produ
   const [catalog,projects]=await Promise.all([getCatalogSnapshot(),listProjects({includeFiles:false})]);
   const annotations=await productMetadata();
   const sources:ProductSearchHit[]=projects.flatMap(project=>project.items.map(original=>{const annotation=annotations.find(a=>a.projectId===project.id&&a.id===original.id);const item=annotation?{...original,name:annotation.name,description:annotation.description||original.description,category:annotation.category,series:annotation.series||original.series,glass:annotation.glass||original.glass,color:annotation.finish||original.color,widthM:annotation.widthMm==null?original.widthM:annotation.widthMm/1000,heightM:annotation.heightMm==null?original.heightM:annotation.heightMm/1000}:original;const seed=historicalLineSeed(project,item);return {key:`source:${project.id}:${item.id}`,kind:"source",name:item.name,description:item.description??item.name,category:item.category,imageUrl:item.imageDataUrl??null,widthMm:seed.widthMm,heightMm:seed.heightMm,unitPrice:seed.unitPrice,currency:"PHP",unit:seed.unit,historical:true,sourceProjectId:project.id,sourceItemId:item.id,sourceName:project.clientName,sourceFile:project.fileName,sourceNumber:project.invoiceNumber,sourceDate:project.invoiceDate,reviewRequired:seed.reviewRequired,itemCode:item.itemCode,series:item.series,glass:item.glass,finish:item.color,productType:annotation?.productType};}));
-  const products:ProductSearchHit[]=catalog.products.map(product=>({key:`catalog:${product.id}`,kind:"catalog",productId:product.id,name:product.name,description:product.description,category:categoryOf(product.categoryName),imageUrl:product.imageUrl,widthMm:null,heightMm:null,unitPrice:Math.round(product.basePrice*100),currency:"PHP",unit:"set",historical:false,sourceName:null,sourceFile:null,sourceNumber:null,sourceDate:null,reviewRequired:false}));
+  const products:ProductSearchHit[]=catalog.products.map(product=>({key:`catalog:${product.id}`,kind:"catalog",productId:product.id,productKey:product.productKey,name:product.name,description:product.description,category:categoryOf(product.categoryName),imageUrl:product.imageUrl,widthMm:null,heightMm:null,unitPrice:Math.round(product.basePrice*100),currency:"PHP",unit:productSearchUnit(product.productKey),historical:false,sourceName:null,sourceFile:null,sourceNumber:null,sourceDate:null,reviewRequired:false}));
   return paginateProductHits([...sources,...products],options);
  }
  await readySchema();await readyAssistant();const db=getDb();const parameters=[o.category,o.kind??"all",JSON.stringify(o.tokens),Boolean(o.drawingsOnly)];
@@ -52,7 +53,7 @@ export async function searchProducts(options:ProductSearchOptions):Promise<Produ
   return {key:String(row.key),kind:source?"source":"catalog",name:String(payload.name??"Product"),description:String(payload.description??payload.name??""),category:row.category as ProductSearchCategory,
    imageUrl:source?(payload.imageDataUrl as string??null):payload.image_key?`/api/products/${payload.id}/image`:(payload.image_path as string??null),
    widthMm:source&&payload.widthM!=null?Math.round(Number(payload.widthM)*1000):null,heightMm:source&&payload.heightM!=null?Math.round(Number(payload.heightM)*1000):null,
-   unitPrice:Math.round(Number(source?payload.rate??0:payload.base_price??0)*100),currency:"PHP",unit:source?units[String(payload.id)]??"set":"set",historical:source,
+   unitPrice:Math.round(Number(source?payload.rate??0:payload.base_price??0)*100),currency:"PHP",unit:source?units[String(payload.id)]??"set":productSearchUnit(payload.product_key as string|null|undefined),historical:source,productKey:source?null:payload.product_key?String(payload.product_key):null,
    ...(source?{sourceProjectId:Number(row.source_project_id),sourceItemId:String(payload.id)}:{productId:Number(payload.id)}),
    sourceName:row.source_name as string|null,sourceFile:row.source_file as string|null,sourceNumber:row.source_number as string|null,sourceDate:row.source_date as string|null,reviewRequired:Boolean(row.review_required),series:payload.series as string|undefined,glass:payload.glass as string|undefined,finish:payload.color as string|undefined,productType:payload.productType as string|undefined,itemCode:payload.itemCode as string|undefined};
  });

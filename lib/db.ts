@@ -215,7 +215,29 @@ export function readyDocumentSchema(): Promise<void> {
 }
 
 async function ensureDocumentTables(db: Db): Promise<void> {
-  for (const statement of DOCUMENT_DDL_STATEMENTS) {
+  // Compatibility views are convenience aliases only - no app query reads them.
+  // A legacy installation may already own those names as base tables; never
+  // drop or rename live data just to install an alias.
+  const viewStatements = DOCUMENT_DDL_STATEMENTS.map((statement) => ({
+    statement,
+    name: /^create or replace view (\w+)/i.exec(statement)?.[1] ?? null,
+  }));
+  const names = viewStatements
+    .map((entry) => entry.name)
+    .filter((name): name is string => Boolean(name));
+  const occupied = new Set<string>();
+  if (names.length > 0) {
+    const rows = await db.query(
+      `select table_name from information_schema.tables
+       where table_schema = 'public' and table_type = 'BASE TABLE'
+         and table_name = any($1::text[])`,
+      [names],
+    );
+    for (const row of rows) occupied.add(String((row as { table_name: string }).table_name));
+  }
+
+  for (const { statement, name } of viewStatements) {
+    if (name && occupied.has(name)) continue;
     await db.query(statement);
   }
 }

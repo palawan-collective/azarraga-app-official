@@ -331,6 +331,8 @@ export interface DocumentDraft {
    * already had instead of taking the next one from the sequence.
    */
   forcedNumber?: string;
+  /** Import-only: keeps a printed number while storing later PDF variants as revisions. */
+  forcedRevision?: number;
 }
 
 /* ------------------------------------------------------------------ */
@@ -439,7 +441,7 @@ export async function createDocument(draft: DocumentDraft): Promise<string> {
       id: crypto.randomUUID(),
       type,
       number,
-      revision: 0,
+      revision: draft.forcedRevision ?? 0,
       status: draft.status ?? (type === "invoice" ? "unpaid" : "draft"),
       clientId,
       projectName: draft.projectName ?? null,

@@ -39,8 +39,14 @@ export function AppShell({ children, wide = false, catalogScreen = "catalog" }: 
           {OWNER_NAVIGATION.map((link) => {
             const active = ownerSection(pathname, catalogScreen) === link.id;
             return (
-              <Link key={link.href} href={link.href} aria-current={active ? "page" : undefined}>
-                {link.label}
+              <Link
+                key={link.href}
+                href={link.href}
+                className={link.hint ? "app-nav__settings" : undefined}
+                aria-current={active ? "page" : undefined}
+              >
+                <span>{link.label}</span>
+                {link.hint && <small className="app-nav__hint">{link.hint}</small>}
               </Link>
             );
           })}

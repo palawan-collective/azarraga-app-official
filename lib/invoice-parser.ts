@@ -53,7 +53,10 @@ async function extractRuns(buffer: Buffer): Promise<Run[][]> {
     const content = await page.getTextContent();
     const runs: Run[] = [];
     for (const item of content.items as Array<{ str?: string; transform?: number[] }>) {
-      const str = (item.str ?? "").trim();
+      const str = (item.str ?? "")
+        .replace(/\u00a0/g, " ")
+        .trim()
+        .replace(/^(?:₱|PHP\s+)(?=\d)/, "");
       if (!str) continue;
       const transform = item.transform;
       if (!transform || transform.length < 6) continue;
@@ -77,7 +80,7 @@ function groupRows(runs: Run[], tolerance = 4): Run[][] {
   return rows;
 }
 
-const ITEM_CODE_RE = /^(D\d{1,2}|W\d{1,2}|AL\d|SE|SR|BD\d|Door)$/;
+const ITEM_CODE_RE = /^(D\d{1,2}|W\d{1,2}|AL\d|SE|SR|BD\d|Door|\d+(?:\.\d+)+)$/;
 const MONEY_RE = /^[\d,]+\.\d{2}$/;
 const MONEY_COLUMN_MIN_X = 400; // unit-cost/subtotal columns live here — dimension text like "2.40" also
 // matches the money pattern (X.XX), so position, not just shape, is what tells them apart.
@@ -165,25 +168,74 @@ export async function parseInvoicePdf(buffer: Buffer): Promise<ParsedInvoice> {
     .map((page) => groupRows(page).map((row) => row.map((w) => w.str).join(" ")).join(" "))
     .join(" ");
 
-  const quoteMatch = fullText.match(/Q(?:uo|o)tation\s*#\s*(Q[\w-]+)/i);
-  const quoteNumber = quoteMatch ? quoteMatch[1] : null;
+  const quoteMatch = fullText.match(
+    /(?:Q(?:uo|o)tation\s*#\s*(Q[\w-]+))|(?:Invoice\s*#\s*([A-Z0-9-]+))/i,
+  );
+  const quoteNumber = quoteMatch ? (quoteMatch[1] ?? quoteMatch[2] ?? null) : null;
   const dateMatch = fullText.match(
-    /(January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s+\d{4}/,
+    /(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s+\d{4}|\d{4}-\d{2}-\d{2}/,
   );
   const date = dateMatch ? dateMatch[0] : null;
 
-  // Customer name / location sit in the left column of the header block, above "ITEM #".
-  // The same rows also carry the date/quote# in the right column — restrict to x < 300
-  // so those don't bleed into the name/address text.
-  const page1Rows = groupRows((pages[0] ?? []).filter((r) => r.x < 300));
+  const allPage1Rows = groupRows(pages[0] ?? []);
+  const rowText = (row: Run[], minX = -Infinity, maxX = Infinity) =>
+    row
+      .filter((w) => w.x >= minX && w.x < maxX)
+      .map((w) => w.str)
+      .join(" ")
+      .replace(/\s+/g, " ")
+      .trim();
   let customerName = "";
   let location = "";
-  for (const row of page1Rows) {
-    const text = row.map((w) => w.str).join(" ").trim();
-    if (/^ITEM\s*#/i.test(text)) break;
-    if (!text || /Q(?:uo|o)tation|South National Highway|Cel No|AZARRAGA/i.test(text)) continue;
-    if (!customerName) customerName = text;
-    else if (!location) location = text;
+
+  // The current app PDF uses spaced headings ("C U S T O M E R") and a separate
+  // project column. Older paper quotations use plain "ITEM #" and a left column.
+  const spacedHeader = allPage1Rows.some((row) =>
+    row.some((w) => /^I\s*T\s*E\s*M\s*#$/i.test(w.str)),
+  );
+  if (spacedHeader) {
+    const customerLabel = allPage1Rows.find((row) =>
+      row.some((w) => /^C\s*U\s*S\s*T\s*O\s*M\s*E\s*R$/i.test(w.str)),
+    );
+    const projectLabel = allPage1Rows.find((row) =>
+      row.some((w) => /^P\s*R\s*O\s*J\s*E\s*C\s*T$/i.test(w.str)),
+    );
+    const customerY = customerLabel?.[0]?.y ?? 0;
+    const projectY = projectLabel?.[0]?.y ?? 0;
+    const customerRow = allPage1Rows.find((row) => {
+      const text = rowText(row);
+      return (
+        row[0]!.x < 200 &&
+        row[0]!.y < customerY &&
+        row[0]!.y > customerY - 40 &&
+        Boolean(text) &&
+        !/^(?:INVOICE|C\s*U\s*S|P\s*R\s*O|Currency|Date|Due|Lead)/i.test(text)
+      );
+    });
+    customerName = customerRow ? rowText(customerRow, -Infinity, 200) : "";
+    location = allPage1Rows
+      .filter((row) => {
+        const text = rowText(row);
+        return (
+          row[0]!.x >= 300 &&
+          row[0]!.x < 460 &&
+          row[0]!.y < projectY &&
+          row[0]!.y > projectY - 50 &&
+          Boolean(text) &&
+          !/^Currency|VAT/i.test(text)
+        );
+      })
+      .map((row) => rowText(row, 300, 460))
+      .join(" ");
+  } else {
+    const page1Rows = allPage1Rows.filter((row) => row[0]!.x < 300);
+    for (const row of page1Rows) {
+      const text = rowText(row);
+      if (/^ITEM\s*#/i.test(text)) break;
+      if (!text || /Q(?:uo|o)tation|South National Highway|Cel No|AZARRAGA/i.test(text)) continue;
+      if (!customerName) customerName = text;
+      else if (!location) location = text;
+    }
   }
 
   const items: ParsedLineItem[] = [];
@@ -199,7 +251,9 @@ export async function parseInvoicePdf(buffer: Buffer): Promise<ParsedInvoice> {
   // Grand-total labels only — exclude "Sub Total ..." (which also contains the word "Total").
   // Some invoices print more than one "Total ₱ X" (e.g. a single PDF holding two separate
   // quotations back to back) — sum every real grand-total found, not just the first.
-  const grandTotalMatches = [...fullText.matchAll(/(?<!Sub )Total\s*(?:₱|P)?\s*([\d,]+\.\d{2})/gi)];
+  const grandTotalMatches = [
+    ...fullText.matchAll(/(?<!Sub )(?:\bTotal\b|Amount\s*Due)\s*(?:₱|P)?\s*([\d,]+\.\d{2})/gi),
+  ];
   // Some invoices print no labeled grand total at all — just "Sub Total", a "Delivery" line,
   // then a bare final number. Fall back to Sub Total + Delivery in that case.
   const subTotalMatch = fullText.match(/Sub\s*Total\s*(?:₱|P)?\s*([\d,]+\.\d{2})/i);

@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { paginateProductHits } from "../lib/product-search";
+import { productSearchUnit } from "../lib/fenestra-standard";
 import type { ProductSearchHit } from "../lib/product-search-types";
 const hits=Array.from({length:1000},(_,i)=>({key:`source:${i}`,kind:"source",name:`900 Series ${i%2?"Door":"Window"}`,description:"Black frame clear glass",category:i%2?"Doors":"Windows",sourceFile:`project-${i}.pdf`,imageUrl:`data:image/png;base64,${i}`} as ProductSearchHit));
 test("large libraries return one bounded page of thumbnails",()=>{const result=paginateProductHits(hits,{page:3,pageSize:12});expect(result.total).toBe(1000);expect(result.items).toHaveLength(12);expect(result.items[0].key).toBe("source:24");});
@@ -13,4 +14,10 @@ test("owner can show 50, 100, 250 or all matching products",()=>{
  }
  const all=paginateProductHits(hits,{page:9,pageSize:"all",category:"Doors"});
  expect(all.items).toHaveLength(500);expect(all.page).toBe(1);expect(all.totalPages).toBe(1);
+});
+
+test("Fenestra catalog hits use LM while ordinary catalog hits stay per set",()=>{
+  expect(productSearchUnit("fenestra:series:alu-cas-50")).toBe("LM");
+  expect(productSearchUnit("fenestra:series:alu-sld-100")).toBe("LM");
+  expect(productSearchUnit("catalog:99")).toBe("set");
 });
